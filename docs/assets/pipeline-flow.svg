@@ -1,125 +1,110 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
   <title id="title">mini-mirofish pipeline flow</title>
-  <desc id="desc">Text, File, URL input flows through document registration, graph extraction, agent profile generation, simulation, and report generation using LM Studio and SQLite.</desc>
+  <desc id="desc">The mini-mirofish pipeline turns text, files, or news URLs into a document, knowledge graph, agent profiles, simulation logs, and a Markdown report.</desc>
   <defs>
-    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
-      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#1c2a25" stroke-width="1"/>
-    </pattern>
-    <linearGradient id="hero" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#34d399"/>
-      <stop offset="100%" stop-color="#38bdf8"/>
-    </linearGradient>
-    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#111d18"/>
-      <stop offset="100%" stop-color="#0b1310"/>
-    </linearGradient>
     <marker id="arrow" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto">
-      <path d="M 1 1 L 10 6 L 1 11 Z" fill="#34d399"/>
+      <path d="M 1 1 L 10 6 L 1 11 Z" fill="#14b8a6"/>
     </marker>
-    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
-      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#000000" flood-opacity="0.35"/>
-    </filter>
     <style>
-      .bg { fill: #08110e; }
-      .grid { fill: url(#grid); opacity: 0.8; }
-      .title { fill: #f2f7f4; font: 800 40px "Pretendard", "Segoe UI", Arial, sans-serif; }
-      .subtitle { fill: #9fb4ab; font: 500 17px "Pretendard", "Segoe UI", Arial, sans-serif; }
-      .label { fill: #39e7b0; font: 800 13px "Pretendard", "Segoe UI", Arial, sans-serif; letter-spacing: 1.2px; }
-      .card-title { fill: #f3fbf7; font: 800 22px "Pretendard", "Segoe UI", Arial, sans-serif; }
-      .body { fill: #b5c6bf; font: 500 15px "Pretendard", "Segoe UI", Arial, sans-serif; }
-      .small { fill: #8ca197; font: 500 13px "Pretendard", "Segoe UI", Arial, sans-serif; }
-      .chip-text { fill: #07110d; font: 800 13px "Pretendard", "Segoe UI", Arial, sans-serif; }
-      .line { stroke: #34d399; stroke-width: 3; fill: none; marker-end: url(#arrow); }
-      .soft-line { stroke: #2dd4bf; stroke-width: 2; fill: none; stroke-dasharray: 7 8; opacity: 0.72; marker-end: url(#arrow); }
-      .card { fill: url(#card); stroke: #263a33; stroke-width: 1.4; rx: 18; filter: url(#shadow); }
-      .accent { fill: url(#hero); }
-      .store { fill: #0e1915; stroke: #3a5148; stroke-width: 1.4; }
+      .bg { fill: #ffffff; }
+      .frame { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+      .card-accent { fill: #ecfeff; stroke: #99f6e4; stroke-width: 1.3; }
+      .title { fill: #0f172a; font: 800 38px "Pretendard", "Segoe UI", Arial, sans-serif; }
+      .subtitle { fill: #475569; font: 500 17px "Pretendard", "Segoe UI", Arial, sans-serif; }
+      .step { fill: #0f766e; font: 800 13px "Pretendard", "Segoe UI", Arial, sans-serif; letter-spacing: 1px; }
+      .card-title { fill: #0f172a; font: 800 22px "Pretendard", "Segoe UI", Arial, sans-serif; }
+      .body { fill: #334155; font: 500 15px "Pretendard", "Segoe UI", Arial, sans-serif; }
+      .small { fill: #64748b; font: 500 13px "Pretendard", "Segoe UI", Arial, sans-serif; }
+      .chip { fill: #14b8a6; }
+      .chip-text { fill: #ffffff; font: 800 13px "Pretendard", "Segoe UI", Arial, sans-serif; }
+      .line { stroke: #14b8a6; stroke-width: 3; fill: none; marker-end: url(#arrow); }
+      .dash { stroke: #64748b; stroke-width: 2; fill: none; stroke-dasharray: 6 8; marker-end: url(#arrow); }
+      .pill { fill: #f0fdfa; stroke: #99f6e4; stroke-width: 1.2; }
+      .pill-title { fill: #0f766e; font: 800 14px "Pretendard", "Segoe UI", Arial, sans-serif; }
+      .pill-text { fill: #334155; font: 500 14px "Pretendard", "Segoe UI", Arial, sans-serif; }
     </style>
   </defs>
 
-  <rect class="bg" width="1200" height="720"/>
-  <rect class="grid" width="1200" height="720"/>
-  <circle cx="1035" cy="92" r="165" fill="#12352a" opacity="0.28"/>
-  <circle cx="140" cy="630" r="210" fill="#123d35" opacity="0.2"/>
+  <rect class="bg" width="1200" height="760"/>
+  <rect x="36" y="36" width="1128" height="688" rx="28" class="frame"/>
 
-  <text x="60" y="72" class="title">mini-mirofish pipeline</text>
-  <text x="60" y="104" class="subtitle">뉴스나 문서를 로컬 LLM 기반 지식 그래프, 에이전트 대화, Markdown 리포트로 변환하는 흐름</text>
+  <text x="72" y="92" class="title">mini-mirofish pipeline</text>
+  <text x="72" y="124" class="subtitle">뉴스와 문서를 로컬 LLM 기반 그래프, 에이전트 대화, Markdown 리포트로 변환합니다.</text>
 
-  <rect x="907" y="48" width="230" height="64" rx="18" fill="#0e1915" stroke="#2d4c42"/>
-  <circle cx="938" cy="80" r="17" class="accent"/>
-  <text x="966" y="73" class="label">LOCAL LLM</text>
-  <text x="966" y="94" class="small">LM Studio / OpenAI-compatible API</text>
-
-  <g transform="translate(60 150)">
-    <rect class="card" width="300" height="160"/>
-    <rect x="22" y="22" width="62" height="28" rx="14" class="accent"/>
-    <text x="41" y="41" class="chip-text">01</text>
-    <text x="22" y="82" class="card-title">Seed Material</text>
-    <text x="22" y="113" class="body">Text, File, URL 중 하나를 선택</text>
-    <text x="22" y="138" class="small">URL은 trafilatura로 본문 후보를 추출</text>
+  <g transform="translate(860 70)">
+    <rect width="240" height="70" rx="18" class="pill"/>
+    <text x="24" y="30" class="pill-title">LM Studio</text>
+    <text x="24" y="53" class="pill-text">OpenAI-compatible local API</text>
   </g>
 
-  <g transform="translate(450 150)">
-    <rect class="card" width="300" height="160"/>
-    <rect x="22" y="22" width="62" height="28" rx="14" class="accent"/>
-    <text x="41" y="41" class="chip-text">02</text>
-    <text x="22" y="82" class="card-title">Register</text>
-    <text x="22" y="113" class="body">문서 제목과 본문을 정리해 저장</text>
-    <text x="22" y="138" class="small">URL 입력은 LLM이 기사 제목/본문 요약</text>
+  <g transform="translate(72 180)">
+    <rect width="310" height="132" rx="18" class="card"/>
+    <circle cx="38" cy="36" r="18" class="chip"/>
+    <text x="29" y="41" class="chip-text">01</text>
+    <text x="72" y="42" class="step">INPUT</text>
+    <text x="28" y="82" class="card-title">Seed Material</text>
+    <text x="28" y="108" class="body">Text / File / URL 중 하나 선택</text>
   </g>
 
-  <g transform="translate(840 150)">
-    <rect class="card" width="300" height="160"/>
-    <rect x="22" y="22" width="62" height="28" rx="14" class="accent"/>
-    <text x="41" y="41" class="chip-text">03</text>
-    <text x="22" y="82" class="card-title">Knowledge Graph</text>
-    <text x="22" y="113" class="body">엔티티와 관계를 JSON으로 추출</text>
-    <text x="22" y="138" class="small">고유명사 보존, JSON 복구, D3 표시</text>
+  <g transform="translate(445 180)">
+    <rect width="310" height="132" rx="18" class="card"/>
+    <circle cx="38" cy="36" r="18" class="chip"/>
+    <text x="29" y="41" class="chip-text">02</text>
+    <text x="72" y="42" class="step">SAVE</text>
+    <text x="28" y="82" class="card-title">Register</text>
+    <text x="28" y="108" class="body">제목과 본문을 문서로 저장</text>
   </g>
 
-  <path d="M 368 230 L 438 230" class="line"/>
-  <path d="M 758 230 L 828 230" class="line"/>
-
-  <g transform="translate(60 405)">
-    <rect class="card" width="300" height="160"/>
-    <rect x="22" y="22" width="62" height="28" rx="14" class="accent"/>
-    <text x="41" y="41" class="chip-text">04</text>
-    <text x="22" y="82" class="card-title">Agent Profiles</text>
-    <text x="22" y="113" class="body">영향력 있는 발화 주체만 선별</text>
-    <text x="22" y="138" class="small">Max agents는 최대값이며 억지로 채우지 않음</text>
+  <g transform="translate(818 180)">
+    <rect width="310" height="132" rx="18" class="card"/>
+    <circle cx="38" cy="36" r="18" class="chip"/>
+    <text x="29" y="41" class="chip-text">03</text>
+    <text x="72" y="42" class="step">GRAPH</text>
+    <text x="28" y="82" class="card-title">Knowledge Graph</text>
+    <text x="28" y="108" class="body">엔티티와 관계를 추출</text>
   </g>
 
-  <g transform="translate(450 405)">
-    <rect class="card" width="300" height="160"/>
-    <rect x="22" y="22" width="62" height="28" rx="14" class="accent"/>
-    <text x="41" y="41" class="chip-text">05</text>
-    <text x="22" y="82" class="card-title">Simulation</text>
-    <text x="22" y="113" class="body">라운드별 맥락을 만들고 상호 발화</text>
-    <text x="22" y="138" class="small">각 라운드 완료 시 UI에 대화 로그 반영</text>
+  <path d="M 394 246 L 433 246" class="line"/>
+  <path d="M 767 246 L 806 246" class="line"/>
+
+  <g transform="translate(72 430)">
+    <rect width="310" height="132" rx="18" class="card"/>
+    <circle cx="38" cy="36" r="18" class="chip"/>
+    <text x="29" y="41" class="chip-text">04</text>
+    <text x="72" y="42" class="step">AGENTS</text>
+    <text x="28" y="82" class="card-title">Agent Profiles</text>
+    <text x="28" y="108" class="body">발화 가능한 주체만 선별</text>
   </g>
 
-  <g transform="translate(840 405)">
-    <rect class="card" width="300" height="160"/>
-    <rect x="22" y="22" width="62" height="28" rx="14" class="accent"/>
-    <text x="41" y="41" class="chip-text">06</text>
-    <text x="22" y="82" class="card-title">Report</text>
-    <text x="22" y="113" class="body">그래프, 에이전트, 대화 로그를 종합</text>
-    <text x="22" y="138" class="small">표가 포함된 한국어 Markdown 리포트 생성</text>
+  <g transform="translate(445 430)">
+    <rect width="310" height="132" rx="18" class="card"/>
+    <circle cx="38" cy="36" r="18" class="chip"/>
+    <text x="29" y="41" class="chip-text">05</text>
+    <text x="72" y="42" class="step">ROUNDS</text>
+    <text x="28" y="82" class="card-title">Simulation</text>
+    <text x="28" y="108" class="body">라운드별 대화를 생성</text>
   </g>
 
-  <path d="M 990 320 C 990 360, 210 360, 210 393" class="line"/>
-  <path d="M 368 485 L 438 485" class="line"/>
-  <path d="M 758 485 L 828 485" class="line"/>
-
-  <path d="M 990 122 C 1010 136, 1010 142, 990 150" class="soft-line"/>
-  <path d="M 1020 122 C 1038 218, 1038 328, 738 405" class="soft-line"/>
-  <path d="M 922 122 C 882 146, 815 174, 748 192" class="soft-line"/>
-
-  <g transform="translate(195 620)">
-    <rect class="store" width="810" height="58" rx="18"/>
-    <text x="30" y="36" class="label">PERSISTENCE</text>
-    <text x="180" y="36" class="body">SQLite DB에는 문서, 그래프, 에이전트, 시뮬레이션, 리포트가 저장되고 히스토리에서 다시 불러옵니다.</text>
+  <g transform="translate(818 430)">
+    <rect width="310" height="132" rx="18" class="card"/>
+    <circle cx="38" cy="36" r="18" class="chip"/>
+    <text x="29" y="41" class="chip-text">06</text>
+    <text x="72" y="42" class="step">REPORT</text>
+    <text x="28" y="82" class="card-title">Markdown Report</text>
+    <text x="28" y="108" class="body">결과를 한국어로 요약</text>
   </g>
 
-  <path d="M 600 565 L 600 610" class="soft-line"/>
+  <path d="M 973 322 C 973 374, 227 374, 227 418" class="line"/>
+  <path d="M 394 496 L 433 496" class="line"/>
+  <path d="M 767 496 L 806 496" class="line"/>
+
+  <path d="M 960 152 C 960 166, 940 174, 910 180" class="dash"/>
+  <path d="M 980 152 C 970 280, 710 396, 620 430" class="dash"/>
+
+  <g transform="translate(170 632)">
+    <rect width="860" height="58" rx="18" class="card-accent"/>
+    <text x="28" y="36" class="pill-title">SQLite history</text>
+    <text x="172" y="36" class="pill-text">문서, 그래프, 에이전트, 시뮬레이션, 리포트를 저장하고 다시 불러옵니다.</text>
+  </g>
 </svg>
