@@ -31,8 +31,10 @@ def generate_agent_profiles(document_id: int, max_agents: int = 8) -> dict:
 조건:
 - 이 에이전트가 어떤 입장과 목표를 가질지 추론한다.
 - 너무 과장하지 말고 문서 근거에 맞게 작성한다.
-- 입력 엔티티나 관계가 영어이거나 다른 언어여도 name, persona, goals, stance, speaking_style, likely_actions는 한국어로 작성한다.
-- 고유명사, 기업명, 제품명처럼 번역하면 의미가 흐려지는 이름은 원문 표기를 유지할 수 있다.
+- name은 반드시 입력 엔티티의 name 값을 그대로 복사한다. 번역, 음역, 축약, 문자 변환을 하지 않는다.
+- persona, goals, stance, speaking_style, likely_actions는 한국어로 작성한다.
+- 사람, 회사, 제품, 기관, 서비스, 장소 같은 고유명사가 영어/라틴 문자이면 원문 그대로 유지한다.
+- 일본어 가나(ひらがな/カタカナ) 또는 중국식 한자를 절대 쓰지 않는다.
 - goals와 likely_actions는 문자열 배열이다.
 - 반드시 JSON object만 출력한다.
 - markdown, code fence, 설명문은 출력하지 마라.
