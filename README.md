@@ -42,12 +42,6 @@ Markdown 리포트
 - LM Studio
 - 로컬 LLM 모델
 
-추천 모델:
-
-```text
-qwen2.5-7b-instruct-1m
-```
-
 ## 설치
 
 Windows PowerShell 기준:
@@ -73,7 +67,7 @@ python -m pip install -r requirements.txt
 
 ```env
 MINI_MIROFISH_LM_STUDIO_BASE_URL=http://localhost:1234/v1
-MINI_MIROFISH_LM_STUDIO_MODEL=qwen2.5-7b-instruct-1m
+MINI_MIROFISH_LM_STUDIO_MODEL=your-loaded-model-id
 MINI_MIROFISH_LLM_MAX_TOKENS=8192
 MINI_MIROFISH_LLM_DISABLE_THINKING=true
 ```
@@ -163,6 +157,18 @@ Register -> Graph -> Agents -> Simulate -> Report
 - 업로드 파일: `data/uploads`
 
 히스토리 삭제 시 관련 DB 데이터와 매칭되는 업로드 파일이 함께 삭제됩니다.
+
+## LM Studio 모델 주의사항
+
+Qwen3.5 9B를 LM Studio에서 사용할 때 아래 문제가 발생할 수 있습니다.
+
+- `reasoning_content`가 매우 길게 생성되고 정작 `content`가 비어 있거나 잘리는 경우가 있습니다.
+- `finish_reason: "length"`로 끝나면서 JSON 본문이 완성되지 않아 `LLM 응답을 JSON object로 파싱할 수 없습니다` 오류가 발생할 수 있습니다.
+- `response_format: {"type": "json_object"}` 요청에서 일부 LM Studio/모델 조합이 `400 Bad Request`를 반환할 수 있습니다.
+- 그래프 추출 결과의 `target`이 엔티티 목록에 없는 값으로 생성되면 D3에서 `node not found` 오류가 날 수 있습니다.
+- 영문 인명이나 고유명사가 한국어/한자식 표기로 변형되어 같은 인물이 중복 노드처럼 보일 수 있습니다.
+
+이 프로젝트는 위 문제를 줄이기 위해 `.env`의 `MINI_MIROFISH_LLM_DISABLE_THINKING=true`, JSON 복구 로직, 고유명사 보존 규칙, 누락 노드 방어 처리를 포함합니다. 그래도 모델별 출력 안정성 차이가 있으므로, LM Studio에서 실제 로드한 모델 id를 `.env`의 `MINI_MIROFISH_LM_STUDIO_MODEL`에 맞춰 주세요.
 
 ## 한계
 
