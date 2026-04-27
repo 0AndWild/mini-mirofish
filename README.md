@@ -1,6 +1,8 @@
 ![mini-mirofish banner](docs/assets/readme-banner.png)
 
-MiroFish의 아이디어를 작게 재구성한 로컬 풀스택 MVP입니다. 뉴스 URL, 텍스트, Markdown 파일을 입력하면 LM Studio 로컬 LLM을 사용해 지식 그래프, 에이전트 프로필, 라운드별 사회 시뮬레이션, Markdown 리포트를 생성합니다.
+MiroFish의 아이디어를 작게 재구성하여 로컬에서 돌려볼 수 있는 시뮬레이터입니다. 뉴스 URL, 텍스트, Markdown 파일을 입력하면 LM Studio 로컬 LLM을 사용해 지식 그래프, 에이전트 프로필, 라운드별 사회 시뮬레이션, Markdown 리포트를 생성합니다.
+
+원본 프로젝트: [666ghj/MiroFish](https://github.com/666ghj/MiroFish)
 
 ## Preview
 
