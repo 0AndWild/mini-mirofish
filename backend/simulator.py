@@ -59,16 +59,30 @@ def _run_single_round(
     graph = storage.get_graph(document_id)
     profiles = storage.get_agent_profiles(document_id)
     active_profiles = profiles[:max_agents]
-    round_focus = _round_focus(topic, round_number, total_rounds)
     context_entities = get_context_entities(
         document_id,
         agent_names=[profile["name"] for profile in active_profiles],
     )
     protected_names = _protected_names(active_profiles, context_entities, graph, document["content"])
+    round_logs = storage.get_simulation_logs(document_id)[-15:]
+    round_focus = _generate_round_focus(
+        topic=topic,
+        round_number=round_number,
+        total_rounds=total_rounds,
+        document_content=document["content"],
+        graph=graph,
+        profiles=active_profiles,
+        context_entities=context_entities,
+        recent_logs=round_logs,
+        protected_names=protected_names,
+    )
     for profile in active_profiles:
-        recent_logs = storage.get_simulation_logs(document_id)[-15:]
+        all_logs = storage.get_simulation_logs(document_id)
+        previous_round_logs = [log for log in all_logs if log.get("round") != round_number]
+        current_round_logs = [log for log in all_logs if log.get("round") == round_number]
+        interaction_instruction = _interaction_instruction(profile, active_profiles, current_round_logs)
         prompt = f"""
-너는 사회 시뮬레이션 속 에이전트다.
+너는 사회 시뮬레이션 속 에이전트다. 이 시뮬레이션은 독립 게시글 모음이 아니라 에이전트들이 서로 의견을 주고받는 대화다.
 
 시뮬레이션 주제:
 {topic}
@@ -82,16 +96,27 @@ def _run_single_round(
 주요 배경 요소:
 {json.dumps(context_entities, ensure_ascii=False, indent=2)}
 
+참여 에이전트:
+{json.dumps(_participant_brief(active_profiles), ensure_ascii=False, indent=2)}
+
 {protected_names_block(protected_names)}
 
-최근 시뮬레이션 로그:
-{json.dumps(_compact_recent_logs(recent_logs), ensure_ascii=False, indent=2)}
+지난 라운드 흐름:
+{json.dumps(_compact_recent_logs(previous_round_logs), ensure_ascii=False, indent=2)}
 
-이번 라운드에서 너의 다음 행동을 하나 생성하라.
+현재 라운드에서 이미 나온 발화:
+{json.dumps(_compact_recent_logs(current_round_logs), ensure_ascii=False, indent=2)}
+
+상호작용 지시:
+{interaction_instruction}
+
+이번 라운드에서 너의 다음 발화를 하나 생성하라.
 
 조건:
-- 짧은 소셜미디어 게시글처럼 작성한다.
-- 다른 에이전트의 주장에 반응해도 된다.
+- 짧은 대화형 소셜미디어 발화처럼 작성한다.
+- 현재 라운드에 앞선 발화가 있으면 반드시 그중 한 agent의 주장, 질문, 전제, 우려 중 하나에 직접 반응한다.
+- 현재 라운드의 첫 발화라면 다른 agent 한 명에게 구체적 질문, 요구, 반박 가능 지점 중 하나를 던져 다음 발화를 유도한다.
+- 발화 안에서 가능하면 반응 대상 agent 이름을 정확히 언급한다.
 - 반드시 이번 라운드 포커스에 맞는 새 관점, 새 근거, 새 다음 행동을 포함한다.
 - 최근 시뮬레이션 로그와 같은 문장, 같은 결론, 같은 말투를 반복하지 않는다.
 - 이전 라운드에서 이미 말한 내용을 다시 말해야 한다면 새로운 이유나 반응을 덧붙인다.
@@ -128,39 +153,128 @@ def _run_single_round(
         )
 
 
-def _round_focus(topic: str, round_number: int, total_rounds: int) -> dict:
+def _generate_round_focus(
+    topic,
+    round_number,
+    total_rounds,
+    document_content,
+    graph,
+    profiles,
+    context_entities,
+    recent_logs,
+    protected_names,
+):
     total = max(1, total_rounds)
     current = max(1, min(round_number, total))
-    progress = current / total
+    graph_brief = {
+        "entities": graph.get("entities", [])[:12],
+        "relations": graph.get("relations", [])[:16],
+    }
+    profile_brief = [
+        {
+            "name": profile.get("name"),
+            "stance": profile.get("stance"),
+            "goals": profile.get("goals", [])[:3],
+        }
+        for profile in profiles
+    ]
+    prompt = f"""
+현재 문서와 시뮬레이션 상태를 보고 이번 라운드의 동적 목표를 정해라.
+고정된 라운드 템플릿이나 미리 정한 단계명을 사용하지 말고, 입력 자료의 실제 갈등과 최근 대화 흐름에서 자연스럽게 다음 논점을 도출한다.
 
-    if current == 1:
-        stage = "초기 입장 형성"
-        objective = "자신의 이해관계와 우선순위를 밝히고, 주제에 대한 첫 입장을 제시한다."
-        required_move = "핵심 우려 또는 기대를 하나만 선명하게 제시한다."
-    elif current == total:
-        stage = "마무리 전망과 다음 행동"
-        objective = "지금까지의 충돌을 바탕으로 다음 행동, 조건부 타협, 남은 리스크를 제시한다."
-        required_move = "앞선 라운드와 다른 구체적 후속 행동이나 판단 기준을 말한다."
-    elif progress <= 0.4:
-        stage = "상호 반응과 반박"
-        objective = "다른 에이전트의 초기 입장 중 하나에 반응하고, 동의 또는 반박 근거를 제시한다."
-        required_move = "최근 발화 하나를 선택해 새로운 근거나 질문으로 대응한다."
-    elif progress <= 0.75:
-        stage = "쟁점 심화와 이해관계 조정"
-        objective = "갈등의 비용, 책임, 위험, 기회를 더 구체화하고 자신의 요구 조건을 조정한다."
-        required_move = "배경 요소 중 하나를 근거로 조건, 우선순위, 리스크를 구체화한다."
-    else:
-        stage = "수렴 또는 갈등 고착"
-        objective = "타협 가능성과 갈등이 남는 지점을 구분하고, 현실적인 다음 단계를 제안한다."
-        required_move = "수용 가능한 조건 또는 끝까지 양보하기 어려운 선을 제시한다."
+시뮬레이션 주제:
+{topic}
 
+라운드:
+{current} / {total}
+
+문서 일부:
+{document_content[:3000]}
+
+그래프 요약:
+{json.dumps(graph_brief, ensure_ascii=False, indent=2)}
+
+에이전트 요약:
+{json.dumps(profile_brief, ensure_ascii=False, indent=2)}
+
+주요 배경 요소:
+{json.dumps(context_entities, ensure_ascii=False, indent=2)}
+
+최근 시뮬레이션 로그:
+{json.dumps(_compact_recent_logs(recent_logs), ensure_ascii=False, indent=2)}
+
+{protected_names_block(protected_names)}
+
+조건:
+- {PROPER_NOUN_RULES}
+- 이전 라운드에서 반복된 표현이나 결론을 피하도록 이번 라운드의 초점을 잡는다.
+- 모든 에이전트가 같은 말을 하지 않도록, 각자 다른 이해관계로 반응할 여지가 있는 논점을 고른다.
+- stage는 이 문서에 특화된 짧은 한국어 이름으로 작성한다.
+- topic_variation은 원래 주제를 유지하되 이번 라운드에서 볼 구체적 하위 쟁점으로 작성한다.
+- objective는 이번 라운드에서 대화가 무엇을 밝혀야 하는지 한 문장으로 작성한다.
+- required_move는 각 에이전트가 반드시 새롭게 해야 할 발화 움직임을 한 문장으로 작성한다.
+- avoid_repeating에는 최근 로그에서 반복하면 안 되는 표현/논지를 1~3개 넣는다.
+- 반드시 JSON object만 출력한다.
+
+출력 형식:
+{{
+  "round": {current},
+  "total_rounds": {total},
+  "stage": "...",
+  "topic_variation": "...",
+  "objective": "...",
+  "required_move": "...",
+  "avoid_repeating": ["..."]
+}}
+""".strip()
+
+    try:
+        parsed = call_local_llm_json(prompt, temperature=0.2)
+    except (ValueError, RuntimeError):
+        return _fallback_round_focus(topic, current, total, graph, context_entities, recent_logs)
+
+    return _normalize_round_focus(parsed, topic, current, total)
+
+
+def _normalize_round_focus(value, topic, round_number, total_rounds):
+    if not isinstance(value, dict):
+        return _fallback_round_focus(topic, round_number, total_rounds, {"relations": []}, [], [])
+    stage = str(value.get("stage") or "").strip()
+    topic_variation = str(value.get("topic_variation") or "").strip()
+    objective = str(value.get("objective") or "").strip()
+    required_move = str(value.get("required_move") or "").strip()
+    avoid_repeating = value.get("avoid_repeating") or []
+    if not isinstance(avoid_repeating, list):
+        avoid_repeating = [str(avoid_repeating)]
     return {
-        "round": current,
-        "total_rounds": total,
-        "stage": stage,
-        "topic_variation": f"{topic} - {stage}",
-        "objective": objective,
-        "required_move": required_move,
+        "round": round_number,
+        "total_rounds": total_rounds,
+        "stage": stage or f"{topic} 관련 쟁점 재구성",
+        "topic_variation": topic_variation or topic,
+        "objective": objective or "현재 문서와 최근 발화를 바탕으로 새로운 쟁점을 구체화한다.",
+        "required_move": required_move or "이전 발화를 반복하지 말고 새 근거 또는 새 반응을 제시한다.",
+        "avoid_repeating": [str(item) for item in avoid_repeating[:3] if str(item).strip()],
+    }
+
+
+def _fallback_round_focus(topic, round_number, total_rounds, graph, context_entities, recent_logs):
+    relation = next(iter(graph.get("relations", [])), {})
+    context = next(iter(context_entities), {})
+    relation_label = relation.get("relation") or "문서의 핵심 관계"
+    context_name = context.get("name") or relation.get("target") or "주요 배경 요소"
+    repeated = [
+        log.get("content_summary")
+        for log in _compact_recent_logs(recent_logs)[-3:]
+        if log.get("content_summary")
+    ]
+    return {
+        "round": round_number,
+        "total_rounds": total_rounds,
+        "stage": f"{context_name} 중심의 쟁점 전환",
+        "topic_variation": f"{topic}에서 {context_name}와 {relation_label}의 영향",
+        "objective": f"{context_name}가 각 에이전트의 이해관계와 판단에 어떤 변화를 만드는지 구체화한다.",
+        "required_move": "이전 발화를 반복하지 말고 새 근거, 새 질문, 새 조건 중 하나를 제시한다.",
+        "avoid_repeating": repeated[:3],
     }
 
 
@@ -179,6 +293,39 @@ def _compact_recent_logs(logs):
             }
         )
     return compacted
+
+
+def _participant_brief(profiles):
+    return [
+        {
+            "name": profile.get("name"),
+            "stance": profile.get("stance"),
+            "goals": profile.get("goals", [])[:2],
+        }
+        for profile in profiles
+    ]
+
+
+def _interaction_instruction(profile, profiles, current_round_logs):
+    name = profile.get("name")
+    other_agents = [other.get("name") for other in profiles if other.get("name") and other.get("name") != name]
+    if current_round_logs:
+        latest = current_round_logs[-1]
+        latest_agent = latest.get("agent_name")
+        latest_content = str(latest.get("content") or "")
+        if len(latest_content) > 180:
+            latest_content = latest_content[:177].rstrip() + "..."
+        return (
+            f"방금 {latest_agent}의 발화에 직접 응답한다. "
+            f"핵심 발화: {latest_content} "
+            "동의, 반박, 질문, 조건 제시 중 하나를 선택해 대화를 앞으로 진행한다."
+        )
+    if other_agents:
+        return (
+            f"이번 라운드의 첫 발화다. {', '.join(other_agents[:3])} 중 한 명을 정확히 지목해 "
+            "구체적인 질문이나 쟁점을 던져 다음 agent가 반응할 수 있게 한다."
+        )
+    return "이번 라운드의 첫 발화다. 자신의 입장에서 핵심 쟁점을 제기하되 다음 행동이나 판단 기준을 포함한다."
 
 
 def _protected_names(profiles, context_entities, graph, document_content):
