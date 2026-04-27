@@ -189,7 +189,15 @@ export function DocumentPanel({
           />
         </label>
         <label className="field">
-          <span>Max agents</span>
+          <span className="field-label-with-help">
+            Max agents
+            <span className="help-tip" tabIndex={0} aria-label="영향력 있는 발화 주체만 최대 이 수만큼 생성됩니다.">
+              !
+              <span className="help-bubble" role="tooltip">
+                영향력 있는 발화 주체만 최대 이 수만큼 생성됩니다.
+              </span>
+            </span>
+          </span>
           <input
             type="number"
             min={1}
@@ -197,7 +205,6 @@ export function DocumentPanel({
             value={maxAgents}
             onChange={(event) => onMaxAgentsChange(Number(event.target.value))}
           />
-          <small>영향력 있는 발화 주체만 최대 이 수만큼 생성됩니다.</small>
         </label>
       </div>
 
