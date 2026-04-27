@@ -5,9 +5,7 @@ __pycache__/
 .idea/
 .env
 .tmp/
-data/*.db
-data/*.db-*
-data/uploads/*
+data/
 frontend/node_modules/
 frontend/dist/
 frontend/*.tsbuildinfo
