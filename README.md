@@ -4,11 +4,17 @@ MiroFish의 아이디어를 작게 재구성한 로컬 풀스택 MVP입니다. �
 
 ## Preview
 
-![mini-mirofish UI](./docs/assets/mini-mirofish-ui.png)
+그래프와 에이전트 프로필
 
-짧은 데모 GIF:
+![mini-mirofish graph and agents](./docs/assets/mini-mirofish-1.png)
 
-![mini-mirofish demo](./docs/assets/mini-mirofish-demo.gif)
+라운드별 대화 시뮬레이션
+
+![mini-mirofish agent simulation](./docs/assets/mini-mirofish-2.png)
+
+Markdown 리포트
+
+![mini-mirofish report](./docs/assets/mini-mirofish-3.png)
 
 ## 주요 기능
 
