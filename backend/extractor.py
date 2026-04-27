@@ -1,5 +1,6 @@
 import json
 import re
+from typing import List
 
 from backend import storage
 from backend.config import settings
@@ -81,7 +82,7 @@ JSON 형식:
 """.strip()
 
 
-def _build_cjk_repair_prompt(content: str, graph_data: dict, invalid_values: list[str]) -> str:
+def _build_cjk_repair_prompt(content: str, graph_data: dict, invalid_values: List[str]) -> str:
     return f"""
 아래 JSON 지식 그래프를 수정한다.
 반드시 JSON object 하나만 출력한다. 설명, 분석, markdown 금지.
@@ -157,7 +158,7 @@ def _normalize_graph_data(graph_data: dict) -> dict:
     return {"entities": entities, "relations": relations}
 
 
-def _find_disallowed_cjk_values(graph_data: dict) -> list[str]:
+def _find_disallowed_cjk_values(graph_data: dict) -> List[str]:
     values = []
     for entity in graph_data.get("entities", []):
         values.extend(
@@ -184,7 +185,7 @@ def _find_disallowed_cjk_values(graph_data: dict) -> list[str]:
     return unique_values
 
 
-def _flag_if_disallowed(values) -> list[str]:
+def _flag_if_disallowed(values) -> List[str]:
     return [
         str(value).strip()
         for value in values
