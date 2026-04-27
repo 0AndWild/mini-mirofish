@@ -31,7 +31,7 @@ MiroFish의 아이디어를 작게 재구성한 로컬 풀스택 MVP입니다. �
 
 ## 요구 사항
 
-- Python 3.12 이상
+- Python 3.12.1
 - Node.js 20 이상 권장
 - LM Studio
 - 로컬 LLM 모델
@@ -47,6 +47,7 @@ qwen2.5-7b-instruct-1m
 Windows PowerShell 기준:
 
 ```powershell
+pyenv local 3.12.1
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 npm install
 npm --prefix frontend install
