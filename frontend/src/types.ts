@@ -61,6 +61,7 @@ export type PipelineResponse = {
   graph: GraphData;
   agents: AgentProfile[];
   agent_errors?: { entity: string; error: string }[];
+  agent_skipped?: { name?: string; reason: string }[];
   simulation: { logs: SimulationLog[] };
   report: Report;
 };

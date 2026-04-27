@@ -189,7 +189,7 @@ export function DocumentPanel({
           />
         </label>
         <label className="field">
-          <span>Agents</span>
+          <span>Max agents</span>
           <input
             type="number"
             min={1}
@@ -197,6 +197,7 @@ export function DocumentPanel({
             value={maxAgents}
             onChange={(event) => onMaxAgentsChange(Number(event.target.value))}
           />
+          <small>영향력 있는 발화 주체만 최대 이 수만큼 생성됩니다.</small>
         </label>
       </div>
 

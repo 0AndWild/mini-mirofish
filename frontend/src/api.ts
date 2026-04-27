@@ -60,7 +60,11 @@ export const api = {
     request<GraphData>(`/documents/${documentId}/extract-graph`, { method: "POST" }),
   getGraph: (documentId: number) => request<GraphData>(`/documents/${documentId}/graph`),
   generateAgents: (documentId: number, maxAgents: number) =>
-    request<{ profiles: AgentProfile[]; errors: { entity: string; error: string }[] }>(
+    request<{
+      profiles: AgentProfile[];
+      errors: { entity: string; error: string }[];
+      skipped: { name?: string; reason: string }[];
+    }>(
       `/documents/${documentId}/agents/generate`,
       {
         method: "POST",

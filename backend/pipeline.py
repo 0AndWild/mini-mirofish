@@ -27,7 +27,7 @@ def run_full_pipeline(
         "graph": graph,
         "agents": agents["profiles"],
         "agent_errors": agents["errors"],
+        "agent_skipped": agents.get("skipped", []),
         "simulation": simulation,
         "report": report,
     }
-
