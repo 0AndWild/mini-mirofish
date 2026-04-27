@@ -1,0 +1,23 @@
+### Health
+GET http://127.0.0.1:8011/health
+
+### Create document
+POST http://127.0.0.1:8011/documents
+Content-Type: application/json
+
+{
+  "filename": "sample_policy.md",
+  "content": "# AI 규제안 발표\n\n정부는 새로운 AI 규제안을 발표했다. 이 규제안은 고위험 AI 시스템에 대한 사전 심사와 개인정보 보호 의무 강화를 포함한다."
+}
+
+### Run full pipeline
+POST http://127.0.0.1:8011/pipeline
+Content-Type: application/json
+
+{
+  "filename": "sample_policy.md",
+  "content": "# AI 규제안 발표\n\n정부는 새로운 AI 규제안을 발표했다. 이 규제안은 고위험 AI 시스템에 대한 사전 심사와 개인정보 보호 의무 강화를 포함한다.\n\n스타트업 협회는 규제안이 초기 기업의 혁신을 저해할 수 있다고 비판했다. 협회는 비용 부담과 출시 지연을 주요 우려로 제기했다.\n\n시민단체는 규제안을 환영했다. 시민단체는 AI 서비스가 개인정보와 차별 문제를 야기할 수 있으므로 강한 감독이 필요하다고 주장했다.\n\n대형 플랫폼 기업은 공식 입장을 유보했지만, 업계 협의체를 통해 세부 기준 완화를 요청할 가능성이 있다.\n\n언론사는 이번 규제안을 산업 경쟁력과 시민 안전 사이의 충돌로 보도하고 있다.",
+  "topic": "AI 규제안에 대한 여론 변화",
+  "rounds": 3,
+  "max_agents": 5
+}

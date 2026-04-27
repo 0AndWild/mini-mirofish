@@ -1,0 +1,10 @@
+{
+  "scripts": {
+    "dev": "concurrently \"npm run backend\" \"npm run frontend\"",
+    "frontend": "npm --prefix frontend run dev",
+    "backend": ".\\.venv\\Scripts\\python.exe -m uvicorn backend.api:app --host 127.0.0.1 --port 8011 --reload"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0"
+  }
+}
