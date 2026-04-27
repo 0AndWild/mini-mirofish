@@ -12,6 +12,26 @@ AGENT_TYPE_KEYWORDS = (
     "사람",
     "인물",
     "개인",
+    "person",
+    "people",
+    "individual",
+    "human",
+    "executive",
+    "ceo",
+    "cto",
+    "cfo",
+    "founder",
+    "co-founder",
+    "minister",
+    "official",
+    "spokesperson",
+    "analyst",
+    "researcher",
+    "expert",
+    "professor",
+    "lawyer",
+    "representative",
+    "leader",
     "국가",
     "정부",
     "정부기관",
@@ -33,6 +53,25 @@ AGENT_TYPE_KEYWORDS = (
     "연구소",
     "대학",
     "투자자",
+    "country",
+    "government",
+    "agency",
+    "organization",
+    "organisation",
+    "company",
+    "corporation",
+    "association",
+    "union",
+    "party",
+    "congress",
+    "parliament",
+    "ministry",
+    "department",
+    "military",
+    "media",
+    "press",
+    "university",
+    "investor",
 )
 
 CONTEXT_TYPE_KEYWORDS = (
@@ -72,17 +111,19 @@ CONTEXT_NAME_KEYWORDS = (
 )
 
 AUTHOR_META_KEYWORDS = (
-    "기자",
     "작성자",
     "저자",
-    "특파원",
-    "칼럼니스트",
-    "앵커",
     "보도한 인물",
     "기사 작성",
+    "기사 저자",
+    "뉴스 작성",
+    "뉴스 저자",
+    "바이라인",
     "article author",
+    "article writer",
+    "news author",
+    "news writer",
     "author",
-    "reporter",
     "byline",
 )
 
@@ -102,16 +143,22 @@ ACTIVE_RELATION_KEYWORDS = (
     "EXPORT",
     "FILE",
     "INVEST",
+    "ANALYZE",
+    "EVALUATE",
+    "EXPLAIN",
     "OPPOSE",
     "ORGANIZE",
     "PUBLISH",
+    "QUOTE",
     "REQUEST",
     "RESPOND",
     "REPORT",
     "SAY",
+    "SAID",
     "STATE",
     "STRIKE",
     "SUPPORT",
+    "TELL",
     "WARN",
     "WELCOME",
 )
@@ -161,6 +208,7 @@ def generate_agent_profiles(document_id: int, max_agents: int = 8) -> dict:
         try:
             parsed = call_local_llm_json(prompt)
             profile = AgentProfile.model_validate(parsed).model_dump()
+            profile["name"] = entity["name"]
             profiles.append(profile)
         except (ValueError, ValidationError, RuntimeError) as exc:
             errors.append({"entity": entity["name"], "error": str(exc)})
