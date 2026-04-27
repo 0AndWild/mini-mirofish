@@ -77,10 +77,17 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ topic, rounds, max_agents: maxAgents }),
     }),
-  runSimulationRound: (documentId: number, topic: string, round: number, maxAgents: number, reset: boolean) =>
+  runSimulationRound: (
+    documentId: number,
+    topic: string,
+    round: number,
+    totalRounds: number,
+    maxAgents: number,
+    reset: boolean,
+  ) =>
     request<{ logs: SimulationLog[]; completed_round: number }>(`/documents/${documentId}/simulate/round`, {
       method: "POST",
-      body: JSON.stringify({ topic, round, max_agents: maxAgents, reset }),
+      body: JSON.stringify({ topic, round, total_rounds: totalRounds, max_agents: maxAgents, reset }),
     }),
   getLogs: (documentId: number) => request<SimulationLog[]>(`/documents/${documentId}/logs`),
   generateReport: (documentId: number, topic: string) =>

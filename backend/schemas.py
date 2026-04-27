@@ -56,6 +56,7 @@ class SimulationRequest(BaseModel):
 class SimulationRoundRequest(BaseModel):
     topic: str
     round: int
+    total_rounds: int = 5
     max_agents: int = 8
     reset: bool = False
 

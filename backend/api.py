@@ -202,6 +202,7 @@ def simulate_round(document_id: int, payload: SimulationRoundRequest) -> dict:
             document_id=document_id,
             topic=payload.topic,
             round_number=payload.round,
+            total_rounds=payload.total_rounds,
             max_agents=payload.max_agents,
             reset=payload.reset,
         )

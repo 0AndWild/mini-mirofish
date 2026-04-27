@@ -314,7 +314,7 @@ function App() {
   async function runSimulationRounds(id: number) {
     let latest: { logs: Log[] } = { logs: [] };
     for (let round = 1; round <= rounds; round += 1) {
-      const result = await api.runSimulationRound(id, topic, round, maxAgents, round === 1);
+      const result = await api.runSimulationRound(id, topic, round, rounds, maxAgents, round === 1);
       latest = { logs: result.logs };
       setLogs(result.logs);
       setTab("simulation");
