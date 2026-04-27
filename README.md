@@ -2,6 +2,14 @@
 
 MiroFish의 아이디어를 작게 재구성한 로컬 풀스택 MVP입니다. 뉴스 URL, 텍스트, Markdown 파일을 입력하면 LM Studio 로컬 LLM을 사용해 지식 그래프, 에이전트 프로필, 라운드별 사회 시뮬레이션, Markdown 리포트를 생성합니다.
 
+## Preview
+
+![mini-mirofish UI](./docs/assets/mini-mirofish-ui.png)
+
+짧은 데모 GIF:
+
+![mini-mirofish demo](./docs/assets/mini-mirofish-demo.gif)
+
 ## 주요 기능
 
 - URL 기반 뉴스 수집: `trafilatura`로 HTML을 가져오고 LLM이 기사 제목/본문을 정리
@@ -155,4 +163,3 @@ Register -> Graph -> Agents -> Simulate -> Report
 - 로컬 LLM의 JSON 출력 품질에 따라 그래프 품질이 달라질 수 있습니다.
 - SQLite 기반 MVP라 실제 temporal knowledge graph 저장소는 아닙니다.
 - 에이전트 시뮬레이션은 연구용 멀티에이전트 환경이 아니라 간단한 라운드 루프입니다.
-
