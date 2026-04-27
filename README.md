@@ -1,4 +1,4 @@
-![mini-mirofish banner](./docs/assets/readme-banner.png)
+![mini-mirofish banner](docs/assets/readme-banner.png)
 
 MiroFish의 아이디어를 작게 재구성한 로컬 풀스택 MVP입니다. 뉴스 URL, 텍스트, Markdown 파일을 입력하면 LM Studio 로컬 LLM을 사용해 지식 그래프, 에이전트 프로필, 라운드별 사회 시뮬레이션, Markdown 리포트를 생성합니다.
 
@@ -6,15 +6,15 @@ MiroFish의 아이디어를 작게 재구성한 로컬 풀스택 MVP입니다. �
 
 그래프와 에이전트 프로필
 
-![mini-mirofish graph and agents](./docs/assets/mini-mirofish-1.png)
+![mini-mirofish graph and agents](docs/assets/mini-mirofish-1.png)
 
 라운드별 대화 시뮬레이션
 
-![mini-mirofish agent simulation](./docs/assets/mini-mirofish-2.png)
+![mini-mirofish agent simulation](docs/assets/mini-mirofish-2.png)
 
 Markdown 리포트
 
-![mini-mirofish report](./docs/assets/mini-mirofish-3.png)
+![mini-mirofish report](docs/assets/mini-mirofish-3.png)
 
 ## 주요 기능
 
@@ -137,7 +137,7 @@ Register -> Graph -> Agents -> Simulate -> Report
 
 ## 파이프라인 동작 원리
 
-![mini-mirofish pipeline flow](./docs/assets/pipeline-flow.png)
+![mini-mirofish pipeline flow](docs/assets/pipeline-flow.png)
 
 ## 주요 API
 
