@@ -135,6 +135,10 @@ http://127.0.0.1:8011/docs
 Register -> Graph -> Agents -> Simulate -> Report
 ```
 
+## 파이프라인 동작 원리
+
+![mini-mirofish pipeline flow](./docs/assets/pipeline-flow.svg)
+
 ## 주요 API
 
 - `GET /health`
