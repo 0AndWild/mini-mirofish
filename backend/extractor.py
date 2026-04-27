@@ -1,15 +1,16 @@
 import json
-import re
 from typing import List
 
 from backend import storage
 from backend.config import settings
 from backend.llm import call_local_llm_json
-from backend.schemas import ExtractedGraph
-
-DISALLOWED_CJK_RE = re.compile(
-    r"[\u3040-\u30ff\u31f0-\u31ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff66-\uff9f]"
+from backend.name_rules import (
+    DISALLOWED_CJK_RE,
+    PROPER_NOUN_RULES,
+    collect_latin_proper_nouns,
+    protected_names_block,
 )
+from backend.schemas import ExtractedGraph
 
 
 def extract_graph_from_document(document_id: int) -> dict:
@@ -52,6 +53,7 @@ def extract_graph_from_document(document_id: int) -> dict:
 
 
 def _build_extraction_prompt(content: str) -> str:
+    protected_names = collect_latin_proper_nouns(content)
     return f"""
 뉴스 문서에서 지식 그래프용 엔티티와 관계를 추출한다.
 반드시 아래 JSON object 하나만 출력한다. 설명, 분석, markdown 금지.
@@ -59,11 +61,7 @@ def _build_extraction_prompt(content: str) -> str:
 규칙:
 - entities 최대 12개, relations 최대 16개.
 - 실제 행위자와 사건만 우선한다.
-- 사람, 회사, 제품, 기관, 서비스, 장소 같은 고유명사가 원문에 영어/라틴 문자로 나오면 절대 음역하지 말고 원문 그대로 사용한다.
-- 한국어로 작성하는 일반 명사는 반드시 한글만 사용한다.
-- name/type/description/evidence에 일본어 가나(ひらがな/カタカナ) 또는 중국식 한자를 절대 쓰지 않는다.
-- 예: "John Ternus"는 "John Ternus"로 유지한다. "존 테르ヌス"처럼 섞어 쓰지 않는다.
-- 예: "AI 규제안"은 "AI 규제안"으로 쓴다. "AI 규制安"처럼 쓰지 않는다.
+- {PROPER_NOUN_RULES}
 - relation은 영어 대문자 SNAKE_CASE.
 - evidence는 짧은 한국어 한 문장.
 
@@ -79,6 +77,8 @@ JSON 형식:
 
 문서:
 {content}
+
+{protected_names_block(protected_names)}
 """.strip()
 
 
@@ -88,9 +88,8 @@ def _build_cjk_repair_prompt(content: str, graph_data: dict, invalid_values: Lis
 반드시 JSON object 하나만 출력한다. 설명, 분석, markdown 금지.
 
 수정 규칙:
-- 일본어 가나(ひらがな/カタカナ)와 중국식 한자를 모두 제거한다.
-- 영어/라틴 문자 고유명사는 원문 그대로 복원한다.
-- 한국어 일반 명사는 한글로만 고친다.
+- {PROPER_NOUN_RULES}
+- 문제가 된 일본어 가나와 중국식 한자는 원문 문서를 참고해 영어/라틴 문자 고유명사 또는 한글 일반 명사로 복원한다.
 - source/target은 entities의 name과 정확히 일치해야 한다.
 - relation은 영어 대문자 SNAKE_CASE를 유지한다.
 - 엔티티와 관계의 의미는 유지한다.

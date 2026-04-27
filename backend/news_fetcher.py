@@ -8,6 +8,7 @@ from urllib.parse import urlparse
 
 from backend.config import settings
 from backend.llm import call_local_llm
+from backend.name_rules import PROPER_NOUN_RULES, collect_latin_proper_nouns, protected_names_block
 
 
 HTML_INPUT_CHARS = 20000
@@ -59,12 +60,13 @@ def create_curated_news_document(url: str) -> dict:
 
 
 def _summarize_html_for_pipeline(fetched: dict) -> str:
+    protected_names = collect_latin_proper_nouns(_strip_tags(fetched["html"]))
     prompt = f"""
 다음 뉴스 페이지 HTML에서 실제 기사 제목과 본문을 찾아 mini-MiroFish 지식 그래프와 사회 시뮬레이션에 쓰기 좋은 한국어 Markdown 문서로 정리해라.
 
 조건:
 - 원문이 영어이거나 다른 언어여도 반드시 한국어로 작성한다.
-- 고유명사, 기업명, 기관명, 인명은 필요하면 원문 표기를 유지한다.
+- {PROPER_NOUN_RULES}
 - 기사에 없는 내용을 만들어내지 않는다.
 - 메뉴, 광고, 추천 기사, 쿠키 안내, 스크립트, 푸터는 무시하고 실제 기사 제목과 본문만 사용한다.
 - 주요 행위자, 각 행위자의 입장, 사건의 원인과 쟁점, 갈등축, 근거가 되는 사실을 우선한다.
@@ -93,6 +95,8 @@ Source URL: ...
 
 기사 URL:
 {fetched["url"]}
+
+{protected_names_block(protected_names)}
 
 HTML:
 {fetched["html"]}

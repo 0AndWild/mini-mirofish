@@ -6,6 +6,7 @@ from pydantic import ValidationError
 from backend import storage
 from backend.config import settings
 from backend.llm import call_local_llm_json
+from backend.name_rules import PROPER_NOUN_RULES, collect_latin_proper_nouns, merge_protected_names, protected_names_block
 from backend.schemas import AgentProfile
 
 AGENT_TYPE_KEYWORDS = (
@@ -49,6 +50,10 @@ AGENT_TYPE_KEYWORDS = (
     "군",
     "미디어",
     "언론",
+    "기자",
+    "특파원",
+    "칼럼니스트",
+    "앵커",
     "전문가",
     "연구소",
     "대학",
@@ -70,6 +75,11 @@ AGENT_TYPE_KEYWORDS = (
     "military",
     "media",
     "press",
+    "reporter",
+    "journalist",
+    "correspondent",
+    "columnist",
+    "anchor",
     "university",
     "investor",
 )
@@ -167,6 +177,7 @@ ACTIVE_RELATION_KEYWORDS = (
 def generate_agent_profiles(document_id: int, max_agents: int = 8) -> dict:
     graph = storage.get_graph(document_id)
     candidates, skipped = select_agent_candidates(graph, max_agents=max_agents)
+    graph_names = [entity.get("name") for entity in graph.get("entities", [])]
     profiles: List[Dict] = []
     errors: List[Dict] = []
 
@@ -174,6 +185,11 @@ def generate_agent_profiles(document_id: int, max_agents: int = 8) -> dict:
 
     for entity in candidates:
         relations = storage.get_entity_relations(document_id, entity["name"])
+        protected_names = merge_protected_names(
+            graph_names,
+            collect_latin_proper_nouns(json.dumps(entity, ensure_ascii=False)),
+            collect_latin_proper_nouns(json.dumps(relations, ensure_ascii=False)),
+        )
         prompt = f"""
 다음 엔티티와 관계를 바탕으로 소셜 시뮬레이션용 에이전트 프로필을 만들어라.
 
@@ -189,11 +205,12 @@ def generate_agent_profiles(document_id: int, max_agents: int = 8) -> dict:
 - 이 엔티티가 직접 발화하거나 행동하는 사회적 주체라는 전제에서만 작성한다.
 - name은 반드시 입력 엔티티의 name 값을 그대로 복사한다. 번역, 음역, 축약, 문자 변환을 하지 않는다.
 - persona, goals, stance, speaking_style, likely_actions는 한국어로 작성한다.
-- 사람, 회사, 제품, 기관, 서비스, 장소 같은 고유명사가 영어/라틴 문자이면 원문 그대로 유지한다.
-- 일본어 가나(ひらがな/カタカナ) 또는 중국식 한자를 절대 쓰지 않는다.
+- {PROPER_NOUN_RULES}
 - goals와 likely_actions는 문자열 배열이다.
 - 반드시 JSON object만 출력한다.
 - markdown, code fence, 설명문은 출력하지 마라.
+
+{protected_names_block(protected_names)}
 
 출력 형식:
 {{
@@ -283,10 +300,12 @@ def _agent_candidate_score(entity: Dict, relations: List[Dict]) -> Tuple[int, st
         return 0, "발화 주체로 보기 어려운 타입"
 
     entity_relations = _relations_for_entity(name, relations)
-    if not entity_relations:
+    if not entity_relations and not _is_person_like(entity):
         return 0, "관계 없음"
 
     score = len(entity_relations)
+    if _is_person_like(entity):
+        score += 4
     for relation in entity_relations:
         relation_name = str(relation.get("relation") or "").upper()
         if relation.get("source") == name:
@@ -294,6 +313,44 @@ def _agent_candidate_score(entity: Dict, relations: List[Dict]) -> Tuple[int, st
         if _contains_any(relation_name, ACTIVE_RELATION_KEYWORDS):
             score += 3
     return score, "agent"
+
+
+def _is_person_like(entity: Dict) -> bool:
+    searchable = f"{entity.get('name') or ''} {entity.get('type') or ''} {entity.get('description') or ''}"
+    return _contains_any(
+        searchable,
+        (
+            "사람",
+            "인물",
+            "개인",
+            "person",
+            "individual",
+            "executive",
+            "ceo",
+            "cto",
+            "cfo",
+            "founder",
+            "minister",
+            "official",
+            "spokesperson",
+            "analyst",
+            "researcher",
+            "expert",
+            "professor",
+            "lawyer",
+            "representative",
+            "leader",
+            "기자",
+            "특파원",
+            "칼럼니스트",
+            "앵커",
+            "reporter",
+            "journalist",
+            "correspondent",
+            "columnist",
+            "anchor",
+        ),
+    )
 
 
 def _looks_like_context_entity(entity: Dict) -> bool:

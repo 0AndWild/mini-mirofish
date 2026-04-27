@@ -5,6 +5,7 @@ from pydantic import ValidationError
 from backend import storage
 from backend.agents import generate_agent_profiles, get_context_entities
 from backend.llm import call_local_llm_json
+from backend.name_rules import PROPER_NOUN_RULES, collect_latin_proper_nouns, merge_protected_names, protected_names_block
 from backend.schemas import AgentAction
 
 
@@ -47,13 +48,15 @@ def _ensure_profiles(document_id: int, max_agents: int = 8) -> None:
 
 
 def _run_single_round(document_id: int, topic: str, round_number: int, max_agents: int) -> None:
+    document = storage.get_document(document_id)
+    graph = storage.get_graph(document_id)
     profiles = storage.get_agent_profiles(document_id)
     active_profiles = profiles[:max_agents]
     context_entities = get_context_entities(
         document_id,
         agent_names=[profile["name"] for profile in active_profiles],
     )
-    protected_names = _protected_names(active_profiles, context_entities)
+    protected_names = _protected_names(active_profiles, context_entities, graph, document["content"])
     for profile in active_profiles:
         recent_logs = storage.get_simulation_logs(document_id)[-15:]
         prompt = f"""
@@ -68,8 +71,7 @@ def _run_single_round(document_id: int, topic: str, round_number: int, max_agent
 주요 배경 요소:
 {json.dumps(context_entities, ensure_ascii=False, indent=2)}
 
-보존해야 할 고유명사 표기:
-{json.dumps(protected_names, ensure_ascii=False, indent=2)}
+{protected_names_block(protected_names)}
 
 최근 시뮬레이션 로그:
 {json.dumps(recent_logs, ensure_ascii=False, indent=2)}
@@ -80,9 +82,7 @@ def _run_single_round(document_id: int, topic: str, round_number: int, max_agent
 - 짧은 소셜미디어 게시글처럼 작성한다.
 - 다른 에이전트의 주장에 반응해도 된다.
 - 주요 배경 요소는 직접 발화하는 에이전트가 아니라, 발화의 대상/원인/쟁점/리스크/기회로만 활용한다.
-- 보존해야 할 고유명사 표기에 있는 이름은 content에서도 반드시 그대로 쓴다.
-- 영어/라틴 문자 이름을 한글로 음역하지 않는다. 예: "John Ternus"는 "John Ternus"로 쓴다.
-- 일본어 가나 또는 중국식 한자를 섞어 쓰지 않는다.
+- {PROPER_NOUN_RULES}
 - action은 post, reply, share, criticize, support, question, clarify 중 하나다.
 - content는 입력 자료나 에이전트 프로필이 영어이거나 다른 언어여도 반드시 자연스러운 한국어로 작성한다.
 - content는 1~3문장으로 작성한다.
@@ -113,7 +113,7 @@ def _run_single_round(document_id: int, topic: str, round_number: int, max_agent
         )
 
 
-def _protected_names(profiles, context_entities):
+def _protected_names(profiles, context_entities, graph, document_content):
     names = []
     for profile in profiles:
         name = profile.get("name")
@@ -123,12 +123,8 @@ def _protected_names(profiles, context_entities):
         name = entity.get("name")
         if name:
             names.append(name)
-
-    seen = set()
-    unique_names = []
-    for name in names:
-        if name in seen:
-            continue
-        seen.add(name)
-        unique_names.append(name)
-    return unique_names
+    for entity in graph.get("entities", []):
+        name = entity.get("name")
+        if name:
+            names.append(name)
+    return merge_protected_names(names, collect_latin_proper_nouns(document_content))

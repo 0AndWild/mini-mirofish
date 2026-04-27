@@ -5,6 +5,7 @@ from typing import Any, Dict, Optional
 import requests
 
 from backend.config import settings
+from backend.name_rules import PROPER_NOUN_RULES
 
 
 LM_STUDIO_CONNECTION_ERROR = (
@@ -28,7 +29,9 @@ def call_local_llm(
                 "role": "system",
                 "content": (
                     "You are a precise local assistant. Follow the user's output format exactly. "
-                    "Do not output analysis, reasoning, thinking process, markdown, or code fences."
+                    "Do not output analysis, reasoning, thinking process, markdown, or code fences. "
+                    "Preserve Latin-script proper nouns exactly as provided by the user. "
+                    "Do not transliterate person, company, product, organization, service, or place names."
                 ),
             },
             {"role": "user", "content": user_prompt},
@@ -162,6 +165,7 @@ def _json_retry_prompt(prompt: str) -> str:
 - JSON object 하나만 출력한다.
 - 생각 과정, 분석, 설명, markdown, code fence, 접두사, 접미사를 절대 출력하지 않는다.
 - JSON 문자열 값은 필요한 경우 한국어로 작성한다.
+- {PROPER_NOUN_RULES}
 - 절대 빈 JSON을 출력하지 않는다. 원문에서 찾은 핵심 항목만 간결하게 채워라.
 
 작업:
